@@ -9,7 +9,7 @@ BR2_ROOTFS_POST_BUILD_SCRIPT_ARGS="$(BR2_DEFCONFIG)"
 BR2_ROOTFS_POST_IMAGE_SCRIPT_ARGS="-c board/qemu/riscv64-virt-optee/genimage_sdcard.cfg"
 BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_TARBALL=y
-BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="https://gitlab.com/riseproject/riscv-optee/linux/-/archive/92f2a2f3759bee09d49cf0706b2eb70300356af9/linux-dev-optee-mpxy.tar.gz"
+BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="https://gitlab.com/riseproject/riscv-optee/linux/-/archive/df5dc01764820f113312f7a39f221b49985bbd7a/linux-dev-optee-mpxy.tar.gz"
 BR2_LINUX_KERNEL_USE_ARCH_DEFAULT_CONFIG=y
 BR2_LINUX_KERNEL_DTS_SUPPORT=y
 BR2_LINUX_KERNEL_INTREE_DTS_NAME="qemu/qemu_rv64_virt_domain"
@@ -27,7 +27,7 @@ BR2_TARGET_OPTEE_OS_ADDITIONAL_VARIABLES="ARCH=riscv DEBUG=1 CFG_TEE_CORE_NB_COR
 BR2_TARGET_OPTEE_OS_CORE_IMAGES="tee.bin"
 BR2_TARGET_OPENSBI=y
 BR2_TARGET_OPENSBI_CUSTOM_TARBALL=y
-BR2_TARGET_OPENSBI_CUSTOM_TARBALL_LOCATION="https://gitlab.com/riseproject/riscv-optee/opensbi/-/archive/510597737d2ed3674fd2a69ef4367fd4c53b7901/opensbi-dev-optee-mpxy.tar.gz"
+BR2_TARGET_OPENSBI_CUSTOM_TARBALL_LOCATION="https://gitlab.com/riseproject/riscv-optee/opensbi/-/archive/7d4c90953afe3bd86f9e2501bd4c2501e8db1898/opensbi-dev-optee-mpxy.tar.gz"
 BR2_TARGET_OPENSBI_PLAT="generic"
 BR2_TARGET_UBOOT=y
 BR2_TARGET_UBOOT_BUILD_SYSTEM_KCONFIG=y
