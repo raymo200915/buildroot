@@ -24,7 +24,7 @@ choice
 	  Select the version of optee-client you want to use
 
 config BR2_PACKAGE_OPTEE_CLIENT_LATEST
-	bool "4.3.0"
+	bool "4.6.0"
 	help
 	  Use the latest release tag from the optee-client official Git
 	  repository.
@@ -52,7 +52,7 @@ endif
 
 config BR2_PACKAGE_OPTEE_CLIENT_VERSION
 	string
-	default "4.3.0"		if BR2_PACKAGE_OPTEE_CLIENT_LATEST
+	default "4.6.0"		if BR2_PACKAGE_OPTEE_CLIENT_LATEST
 	default "custom"	if BR2_PACKAGE_OPTEE_CLIENT_CUSTOM_TARBALL
 
 config BR2_PACKAGE_OPTEE_CLIENT_TEE_FS_PATH
