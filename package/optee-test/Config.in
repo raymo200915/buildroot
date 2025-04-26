@@ -41,7 +41,7 @@ choice
 	  Select the version of optee-test you want to use
 
 config BR2_PACKAGE_OPTEE_TEST_LATEST
-	bool "4.3.0"
+	bool "4.6.0"
 	help
 	  Use the latest release tag from the optee-test official Git
 	  repository.
@@ -68,7 +68,7 @@ endif
 
 config BR2_PACKAGE_OPTEE_TEST_VERSION
 	string
-	default "4.3.0"		if BR2_PACKAGE_OPTEE_TEST_LATEST
+	default "4.6.0"		if BR2_PACKAGE_OPTEE_TEST_LATEST
 	default "custom"	if BR2_PACKAGE_OPTEE_TEST_CUSTOM_TARBALL
 
 endif # BR2_PACKAGE_OPTEE_TEST
