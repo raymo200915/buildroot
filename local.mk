@@ -24,7 +24,7 @@ endef
 # Custom QEMU git repo source tree
 ################################################################################
 
-CUSTOM_QEMU_SRCDIR  = $(TOPDIR)/custom/qemu-dev
+CUSTOM_QEMU_SRCDIR  = $(TOPDIR)/custom/qemu
 CUSTOM_QEMU_GITURL  = https://gitlab.com/qemu-project/qemu.git
 CUSTOM_QEMU_BRANCH  = master
 
@@ -65,7 +65,7 @@ HOST_QEMU_PRE_CONFIGURE_HOOKS += HOST_QEMU_FIX_GITDIR_CONFIGURE_WRAPPER
 # Custom QopenSBI git repo source tree
 ################################################################################
 
-CUSTOM_OPENSBI_SRCDIR  = $(TOPDIR)/custom/opensbi-dev
+CUSTOM_OPENSBI_SRCDIR  = $(TOPDIR)/custom/opensbi
 CUSTOM_OPENSBI_GITURL  = https://github.com/raymo200915/opensbi.git
 CUSTOM_OPENSBI_BRANCH  = dev-optee-mpxy-v6
 
@@ -82,7 +82,7 @@ OPENSBI_OVERRIDE_SRCDIR    = $(CUSTOM_OPENSBI_SRCDIR)
 # Custom OP-TEE OS git repo source tree
 ################################################################################
 
-CUSTOM_OPTEE_OS_SRCDIR  = $(TOPDIR)/custom/optee-os-dev
+CUSTOM_OPTEE_OS_SRCDIR  = $(TOPDIR)/custom/optee-os
 CUSTOM_OPTEE_OS_GITURL  = https://github.com/raymo200915/optee_os_riscv.git
 CUSTOM_OPTEE_OS_BRANCH  = dev-optee-mpxy-v6
 
@@ -96,6 +96,59 @@ OPTEE_OS_PRE_RSYNC_HOOKS += CUSTOM_OPTEE_OS_PREPARE
 OPTEE_OS_OVERRIDE_SRCDIR  = $(CUSTOM_OPTEE_OS_SRCDIR)
 
 ################################################################################
+# Bare-metal application git repo source tree
+################################################################################
+
+CUSTOM_BM_APP_SRCDIR  = $(TOPDIR)/custom/bm-app
+CUSTOM_BM_APP_GITURL  = https://github.com/raymo200915/riscv-bm-app.git
+CUSTOM_BM_APP_BRANCH  = rp016_dev
+
+define CUSTOM_BM_APP_PREPARE
+	$(call PREPARE_GIT_TREE,$(CUSTOM_BM_APP_SRCDIR),$(CUSTOM_BM_APP_GITURL),$(CUSTOM_BM_APP_BRANCH),BM_APP)
+endef
+
+define CUSTOM_BM_APP_BUILD
+	@echo "[BR] Building bare-metal app from $(CUSTOM_BM_APP_SRCDIR)..."
+	$(MAKE) -C $(CUSTOM_BM_APP_SRCDIR) CROSS_COMPILE=$(TARGET_CROSS)
+	@cp $(CUSTOM_BM_APP_SRCDIR)/bm-app.elf $(BINARIES_DIR)/bm-app.elf
+endef
+
+define CUSTOM_BM_APP_SCRIPT
+	@echo "[BR] Generating start-qemu-bm.sh..."
+	@{ \
+	    printf '#!/bin/sh\n\n'; \
+	    printf 'BINARIES_DIR="$${0%%/*}/"\n\n'; \
+	    printf 'cd "$${BINARIES_DIR}"\n\n'; \
+	    printf 'mode_serial=true\n'; \
+	    printf 'mode_sys_qemu=false\n\n'; \
+	    printf 'if $${mode_serial}; then\n'; \
+	    printf "    EXTRA_ARGS='-nographic'\n"; \
+	    printf 'else\n'; \
+	    printf "    EXTRA_ARGS=''\n"; \
+	    printf 'fi\n\n'; \
+	    printf 'if ! $${mode_sys_qemu}; then\n'; \
+	    printf '    export PATH="%s/bin:$${PATH}"\n' "$(HOST_DIR)"; \
+	    printf 'fi\n\n'; \
+	    printf 'qemu-system-riscv64 \\\n'; \
+	    printf '    -M virt \\\n'; \
+	    printf '    -cpu rv64,zkr=on \\\n'; \
+	    printf '    -m 4096 \\\n'; \
+	    printf '    -smp 2 \\\n'; \
+	    printf '    -nographic \\\n'; \
+	    printf '    -bios fw_jump.bin \\\n'; \
+	    printf '    -kernel bm-app.elf \\\n'; \
+	    printf '    -serial mon:stdio \\\n'; \
+	    printf '    $${EXTRA_ARGS} "$$@"\n'; \
+	} > $(BINARIES_DIR)/start-qemu-bm.sh
+	@chmod +x $(BINARIES_DIR)/start-qemu-bm.sh
+endef
+
+# Add Bare-metal application functions to the post image hooks
+TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_PREPARE
+TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_BUILD
+TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_SCRIPT
+
+################################################################################
 # Info of custom components
 ################################################################################
 $(info [BR] QEMU override enabled: $(QEMU_OVERRIDE_SRCDIR))
@@ -104,3 +157,5 @@ $(info [BR] OpenSBI override enabled: $(OPENSBI_OVERRIDE_SRCDIR))
 $(info [BR] OpenSBI branch: $(CUSTOM_OPENSBI_BRANCH))
 $(info [BR] OP-TEE OS override enabled: $(OPTEE_OS_OVERRIDE_SRCDIR))
 $(info [BR] OP-TEE OS branch: $(CUSTOM_OPTEE_OS_BRANCH))
+$(info [BR] Bare-metal app override enabled: $(CUSTOM_BM_APP_SRCDIR))
+$(info [BR] Bare-metal app branch: $(CUSTOM_BM_APP_BRANCH))
