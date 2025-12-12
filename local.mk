@@ -25,8 +25,8 @@ endef
 ################################################################################
 
 CUSTOM_QEMU_SRCDIR  = $(TOPDIR)/custom/qemu
-CUSTOM_QEMU_GITURL  = https://gitlab.com/qemu-project/qemu.git
-CUSTOM_QEMU_BRANCH  = master
+CUSTOM_QEMU_GITURL  = https://github.com/riscstar/qemu-rise.git
+CUSTOM_QEMU_BRANCH  = rp016_dev
 
 # Add QEMU prepare function to the pre-rsync hooks
 define CUSTOM_QEMU_PREPARE
@@ -62,12 +62,12 @@ endef
 HOST_QEMU_PRE_CONFIGURE_HOOKS += HOST_QEMU_FIX_GITDIR_CONFIGURE_WRAPPER
 
 ################################################################################
-# Custom QopenSBI git repo source tree
+# Custom OpenSBI git repo source tree
 ################################################################################
 
 CUSTOM_OPENSBI_SRCDIR  = $(TOPDIR)/custom/opensbi
-CUSTOM_OPENSBI_GITURL  = https://github.com/raymo200915/opensbi.git
-CUSTOM_OPENSBI_BRANCH  = dev-optee-mpxy-v6
+CUSTOM_OPENSBI_GITURL  = https://github.com/riscstar/opensbi-rise.git
+CUSTOM_OPENSBI_BRANCH  = rp016_dev
 
 # Add openSBI prepare function to the pre-rsync hooks
 define CUSTOM_OPENSBI_PREPARE
@@ -83,8 +83,8 @@ OPENSBI_OVERRIDE_SRCDIR    = $(CUSTOM_OPENSBI_SRCDIR)
 ################################################################################
 
 CUSTOM_OPTEE_OS_SRCDIR  = $(TOPDIR)/custom/optee-os
-CUSTOM_OPTEE_OS_GITURL  = https://github.com/raymo200915/optee_os_riscv.git
-CUSTOM_OPTEE_OS_BRANCH  = dev-optee-mpxy-v6
+CUSTOM_OPTEE_OS_GITURL  = https://github.com/riscstar/optee_os-rise.git
+CUSTOM_OPTEE_OS_BRANCH  = rp016_dev
 
 # Add OP-TEE OS prepare function to the pre-rsync hooks
 define CUSTOM_OPTEE_OS_PREPARE
@@ -100,7 +100,7 @@ OPTEE_OS_OVERRIDE_SRCDIR  = $(CUSTOM_OPTEE_OS_SRCDIR)
 ################################################################################
 
 CUSTOM_BM_APP_SRCDIR  = $(TOPDIR)/custom/bm-app
-CUSTOM_BM_APP_GITURL  = https://github.com/raymo200915/riscv-bm-app.git
+CUSTOM_BM_APP_GITURL  = https://github.com/riscstar/riscv-bm-app-rise.git
 CUSTOM_BM_APP_BRANCH  = rp016_dev
 
 define CUSTOM_BM_APP_PREPARE
