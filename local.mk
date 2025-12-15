@@ -25,8 +25,8 @@ endef
 ################################################################################
 
 CUSTOM_QEMU_SRCDIR  = $(TOPDIR)/custom/qemu
-CUSTOM_QEMU_GITURL  = https://github.com/riscstar/qemu-rise.git
-CUSTOM_QEMU_BRANCH  = rp016_dev
+CUSTOM_QEMU_GITURL  = https://gitlab.com/riseproject/riscv-optee/qemu.git
+CUSTOM_QEMU_BRANCH  = rp016_m1
 
 # Add QEMU prepare function to the pre-rsync hooks
 define CUSTOM_QEMU_PREPARE
@@ -66,8 +66,8 @@ HOST_QEMU_PRE_CONFIGURE_HOOKS += HOST_QEMU_FIX_GITDIR_CONFIGURE_WRAPPER
 ################################################################################
 
 CUSTOM_OPENSBI_SRCDIR  = $(TOPDIR)/custom/opensbi
-CUSTOM_OPENSBI_GITURL  = https://github.com/riscstar/opensbi-rise.git
-CUSTOM_OPENSBI_BRANCH  = rp016_dev
+CUSTOM_OPENSBI_GITURL  = https://gitlab.com/riseproject/riscv-optee/opensbi.git
+CUSTOM_OPENSBI_BRANCH  = rp016_m1
 
 # Add openSBI prepare function to the pre-rsync hooks
 define CUSTOM_OPENSBI_PREPARE
@@ -83,8 +83,8 @@ OPENSBI_OVERRIDE_SRCDIR    = $(CUSTOM_OPENSBI_SRCDIR)
 ################################################################################
 
 CUSTOM_OPTEE_OS_SRCDIR  = $(TOPDIR)/custom/optee-os
-CUSTOM_OPTEE_OS_GITURL  = https://github.com/riscstar/optee_os-rise.git
-CUSTOM_OPTEE_OS_BRANCH  = rp016_dev
+CUSTOM_OPTEE_OS_GITURL  = https://gitlab.com/riseproject/riscv-optee/optee_os.git
+CUSTOM_OPTEE_OS_BRANCH  = rp016_m1
 
 # Add OP-TEE OS prepare function to the pre-rsync hooks
 define CUSTOM_OPTEE_OS_PREPARE
@@ -100,8 +100,8 @@ OPTEE_OS_OVERRIDE_SRCDIR  = $(CUSTOM_OPTEE_OS_SRCDIR)
 ################################################################################
 
 CUSTOM_BM_APP_SRCDIR  = $(TOPDIR)/custom/bm-app
-CUSTOM_BM_APP_GITURL  = https://github.com/riscstar/riscv-bm-app-rise.git
-CUSTOM_BM_APP_BRANCH  = rp016_dev
+CUSTOM_BM_APP_GITURL  = https://gitlab.com/riseproject/riscv-optee/bm-app.git
+CUSTOM_BM_APP_BRANCH  = rp016_m1
 
 define CUSTOM_BM_APP_PREPARE
 	$(call PREPARE_GIT_TREE,$(CUSTOM_BM_APP_SRCDIR),$(CUSTOM_BM_APP_GITURL),$(CUSTOM_BM_APP_BRANCH),BM_APP)
