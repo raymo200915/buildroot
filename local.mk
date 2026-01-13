@@ -67,7 +67,7 @@ HOST_QEMU_PRE_CONFIGURE_HOOKS += HOST_QEMU_FIX_GITDIR_CONFIGURE_WRAPPER
 
 CUSTOM_OPENSBI_SRCDIR  = $(TOPDIR)/custom/opensbi
 CUSTOM_OPENSBI_GITURL  = https://github.com/riscstar/opensbi-rise.git
-CUSTOM_OPENSBI_BRANCH  = rp016_dev
+CUSTOM_OPENSBI_BRANCH  = rp016_m2/aplic
 
 # Add openSBI prepare function to the pre-rsync hooks
 define CUSTOM_OPENSBI_PREPARE
