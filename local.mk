@@ -143,10 +143,50 @@ define CUSTOM_BM_APP_SCRIPT
 	@chmod +x $(BINARIES_DIR)/start-qemu-bm.sh
 endef
 
+define CUSTOM_KERNEL_SCRIPT
+	@echo "[BR] Generating start-qemu-kernel.sh..."
+	@{ \
+	    printf '#!/bin/sh\n\n'; \
+	    printf 'BINARIES_DIR="$${0%%/*}/"\n\n'; \
+	    printf 'cd "$${BINARIES_DIR}"\n\n'; \
+	    printf 'mode_serial=true\n'; \
+	    printf 'mode_sys_qemu=false\n\n'; \
+	    printf 'if $${mode_serial}; then\n'; \
+	    printf "    EXTRA_ARGS='-nographic'\n"; \
+	    printf 'else\n'; \
+	    printf "    EXTRA_ARGS=''\n"; \
+	    printf 'fi\n\n'; \
+	    printf 'if ! $${mode_sys_qemu}; then\n'; \
+	    printf '    export PATH="%s/bin:$${PATH}"\n' "$(HOST_DIR)"; \
+	    printf 'fi\n\n'; \
+	    printf 'qemu-system-riscv64 \\\n'; \
+	    printf '    -M virt,aia=aplic \\\n'; \
+	    printf '    -cpu rv64,zkr=on \\\n'; \
+	    printf '    -m 4096 \\\n'; \
+	    printf '    -smp 2 \\\n'; \
+	    printf '    -nographic \\\n'; \
+	    printf '    -bios fw_jump.bin \\\n'; \
+	    printf '    -kernel Image \\\n'; \
+	    printf '    -device virtio-blk-device,drive=hd0 \\\n'; \
+	    printf '    -drive if=none,format=raw,file=sdcard.img,id=hd0 \\\n'; \
+	    printf '    -device virtio-serial-device \\\n'; \
+	    printf '    -chardev socket,id=vc0,host=127.0.0.1,port=64321,server=on,wait=on \\\n'; \
+	    printf '    -device virtconsole,chardev=vc0 \\\n'; \
+	    printf '    -chardev socket,id=vc1,host=127.0.0.1,port=64322,server=on,wait=off \\\n'; \
+	    printf '    -device virtconsole,chardev=vc1 \\\n'; \
+	    printf '    -device virtio-net-pci,netdev=net0 \\\n'; \
+	    printf '    -netdev user,id=net0,hostfwd=tcp::2200-:22 \\\n'; \
+	    printf '    -append \"console=hvc0 root=/dev/vda1 rw rootwait\" \\\n'; \
+	    printf '    $${EXTRA_ARGS} "$$@"\n'; \
+	} > $(BINARIES_DIR)/start-qemu-kernel.sh
+	@chmod +x $(BINARIES_DIR)/start-qemu-kernel.sh
+endef
+
 # Add Bare-metal application functions to the post image hooks
 TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_PREPARE
 TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_BUILD
 TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_SCRIPT
+TARGET_FINALIZE_HOOKS += CUSTOM_KERNEL_SCRIPT
 
 ################################################################################
 # Info of custom components
