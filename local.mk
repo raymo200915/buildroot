@@ -109,7 +109,7 @@ endef
 
 define CUSTOM_BM_APP_BUILD
 	@echo "[BR] Building bare-metal app from $(CUSTOM_BM_APP_SRCDIR)..."
-	$(MAKE) -C $(CUSTOM_BM_APP_SRCDIR) CROSS_COMPILE=$(TARGET_CROSS)
+	$(MAKE) -C $(CUSTOM_BM_APP_SRCDIR) CROSS_COMPILE=$(TARGET_CROSS) BM_LOADER_MODE=y
 	@cp $(CUSTOM_BM_APP_SRCDIR)/bm-app.elf $(BINARIES_DIR)/bm-app.elf
 endef
 
@@ -182,11 +182,78 @@ define CUSTOM_KERNEL_SCRIPT
 	@chmod +x $(BINARIES_DIR)/start-qemu-kernel.sh
 endef
 
+define CUSTOM_BM_APP_KERNEL_SCRIPT
+	@echo "[BR] Generating start-qemu-bm-kernel.sh..."
+	@{ \
+	    printf '#!/bin/sh\n\n'; \
+	    printf 'BINARIES_DIR="$${0%%/*}/"\n'; \
+	    printf 'CONFIG_DIR="$$(cd "$${BINARIES_DIR}../../" && pwd)"\n\n'; \
+	    printf 'cd "$${BINARIES_DIR}"\n\n'; \
+	    printf 'mode_serial=true\n'; \
+	    printf 'mode_sys_qemu=false\n\n'; \
+	    printf 'if $${mode_serial}; then\n'; \
+	    printf "    EXTRA_ARGS='-nographic'\n"; \
+	    printf 'else\n'; \
+	    printf "    EXTRA_ARGS=''\n"; \
+	    printf 'fi\n\n'; \
+	    printf 'if ! $${mode_sys_qemu}; then\n'; \
+	    printf '    export PATH="%s/bin:$${PATH}"\n' "$(HOST_DIR)"; \
+	    printf 'fi\n\n'; \
+	    printf 'qemu-system-riscv64 \\\n'; \
+	    printf '    -M virt,aia=aplic \\\n'; \
+	    printf '    -cpu rv64,zkr=on \\\n'; \
+	    printf '    -m 4096 \\\n'; \
+	    printf '    -smp 2 \\\n'; \
+	    printf '    -machine dumpdtb=qemu_linux_test.dtb \\\n'; \
+	    printf '    -device loader,file=bm-app.elf \\\n'; \
+	    printf '    -nographic \\\n'; \
+	    printf '    -bios fw_jump.bin \\\n'; \
+	    printf '    -kernel Image \\\n'; \
+	    printf '    -device virtio-blk-device,drive=hd0 \\\n'; \
+	    printf '    -drive if=none,format=raw,file=sdcard.img,id=hd0 \\\n'; \
+	    printf '    -device virtio-serial-device \\\n'; \
+	    printf '    -chardev socket,id=vc0,host=127.0.0.1,port=64321,server=on,wait=off \\\n'; \
+	    printf '    -device virtconsole,chardev=vc0 \\\n'; \
+	    printf '    -chardev socket,id=vc1,host=127.0.0.1,port=64322,server=on,wait=off \\\n'; \
+	    printf '    -device virtconsole,chardev=vc1 \\\n'; \
+	    printf '    -device virtio-net-pci,netdev=net0 \\\n'; \
+	    printf '    -netdev user,id=net0,hostfwd=tcp::2200-:22 \\\n'; \
+	    printf '    -append \"console=hvc0 root=/dev/vda1 rw rootwait\" \\\n'; \
+	    printf '    $${EXTRA_ARGS} "$$@"\n'; \
+	    printf 'dtc -@ -I dts -O dtb -o hwirq_bind_domain_linux_bmapp.dto \\\n'; \
+	    printf '    "$${CONFIG_DIR}/custom/opensbi/platform/generic/virt/hwirq_bind_domain_linux_bmapp.dts" \n'; \
+	    printf 'fdtoverlay -i qemu_linux_test.dtb -o qemu_linux_test_merge.dtb hwirq_bind_domain_linux_bmapp.dto \n'; \
+	    printf 'qemu-system-riscv64 \\\n'; \
+	    printf '    -M virt,aia=aplic \\\n'; \
+	    printf '    -cpu rv64,zkr=on \\\n'; \
+	    printf '    -m 4096 \\\n'; \
+	    printf '    -smp 2 \\\n'; \
+	    printf '    -dtb qemu_linux_test_merge.dtb \\\n'; \
+	    printf '    -device loader,file=bm-app.elf \\\n'; \
+	    printf '    -nographic \\\n'; \
+	    printf '    -bios fw_jump.bin \\\n'; \
+	    printf '    -kernel Image \\\n'; \
+	    printf '    -device virtio-blk-device,drive=hd0 \\\n'; \
+	    printf '    -drive if=none,format=raw,file=sdcard.img,id=hd0 \\\n'; \
+	    printf '    -device virtio-serial-device \\\n'; \
+	    printf '    -chardev socket,id=vc0,host=127.0.0.1,port=64321,server=on,wait=on \\\n'; \
+	    printf '    -device virtconsole,chardev=vc0 \\\n'; \
+	    printf '    -chardev socket,id=vc1,host=127.0.0.1,port=64322,server=on,wait=off \\\n'; \
+	    printf '    -device virtconsole,chardev=vc1 \\\n'; \
+	    printf '    -device virtio-net-pci,netdev=net0 \\\n'; \
+	    printf '    -netdev user,id=net0,hostfwd=tcp::2200-:22 \\\n'; \
+	    printf '    -append \"console=hvc0 root=/dev/vda1 rw rootwait\" \\\n'; \
+	    printf '    $${EXTRA_ARGS} "$$@"\n'; \
+	} > $(BINARIES_DIR)/start-qemu-bm-kernel.sh
+	@chmod +x $(BINARIES_DIR)/start-qemu-bm-kernel.sh
+endef
+
 # Add Bare-metal application functions to the post image hooks
 TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_PREPARE
 TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_BUILD
 TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_SCRIPT
 TARGET_FINALIZE_HOOKS += CUSTOM_KERNEL_SCRIPT
+TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_KERNEL_SCRIPT
 
 ################################################################################
 # Info of custom components
