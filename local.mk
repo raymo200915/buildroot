@@ -66,8 +66,8 @@ HOST_QEMU_PRE_CONFIGURE_HOOKS += HOST_QEMU_FIX_GITDIR_CONFIGURE_WRAPPER
 ################################################################################
 
 CUSTOM_OPENSBI_SRCDIR  = $(TOPDIR)/custom/opensbi
-CUSTOM_OPENSBI_GITURL  = https://gitlab.com/riseproject/riscv-optee/opensbi.git
-CUSTOM_OPENSBI_BRANCH  = rp016_m2_aplic_v2
+CUSTOM_OPENSBI_GITURL  = https://github.com/raymo200915/opensbi.git
+CUSTOM_OPENSBI_BRANCH  = rp016_m3/aplic-courier_v3_1
 
 # Add openSBI prepare function to the pre-rsync hooks
 define CUSTOM_OPENSBI_PREPARE
@@ -100,8 +100,8 @@ OPTEE_OS_OVERRIDE_SRCDIR  = $(CUSTOM_OPTEE_OS_SRCDIR)
 ################################################################################
 
 CUSTOM_BM_APP_SRCDIR  = $(TOPDIR)/custom/bm-app
-CUSTOM_BM_APP_GITURL  = https://gitlab.com/riseproject/riscv-optee/bm-app.git
-CUSTOM_BM_APP_BRANCH  = rp016_m1
+CUSTOM_BM_APP_GITURL  = https://github.com/raymo200915/riscv-bm-app.git
+CUSTOM_BM_APP_BRANCH  = rp016_m3/aplic-courier_v3_1
 
 define CUSTOM_BM_APP_PREPARE
 	$(call PREPARE_GIT_TREE,$(CUSTOM_BM_APP_SRCDIR),$(CUSTOM_BM_APP_GITURL),$(CUSTOM_BM_APP_BRANCH),BM_APP)
