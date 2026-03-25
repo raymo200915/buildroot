@@ -111,6 +111,7 @@ define CUSTOM_BM_APP_BUILD
 	@echo "[BR] Building bare-metal app from $(CUSTOM_BM_APP_SRCDIR)..."
 	$(MAKE) -C $(CUSTOM_BM_APP_SRCDIR) CROSS_COMPILE=$(TARGET_CROSS) BM_LOADER_MODE=y
 	@cp $(CUSTOM_BM_APP_SRCDIR)/bm-app.elf $(BINARIES_DIR)/bm-app.elf
+	@cp $(CUSTOM_BM_APP_SRCDIR)/bm-app.bin $(BINARIES_DIR)/bm-app.bin
 endef
 
 define CUSTOM_BM_APP_SCRIPT
