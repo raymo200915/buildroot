@@ -34,6 +34,10 @@ endif
 
 OPTEE_OS_DEPENDENCIES = host-openssl host-python3 host-python-pyelftools
 
+ifeq ($(BR2_PACKAGE_CLANG),y)
+OPTEE_OS_DEPENDENCIES += host-clang host-lld
+endif
+
 ifeq ($(BR2_TARGET_OPTEE_OS_NEEDS_CMAKE),y)
 OPTEE_OS_DEPENDENCIES += $(BR2_CMAKE_HOST_DEPENDENCY)
 endif
@@ -60,6 +64,12 @@ OPTEE_OS_MAKE_OPTS = \
 	CROSS_COMPILE_ta_arm32="$(TARGET_CROSS)" \
 	CROSS_COMPILE_ta_rv64="$(TARGET_CROSS)" \
 	PYTHON3="$(HOST_DIR)/bin/python3"
+
+ifeq ($(BR2_PACKAGE_CLANG),y)
+OPTEE_OS_MAKE_OPTS += \
+	COMPILER=clang \
+	OPTEE_CLANG_COMPILER_PATH="$(HOST_DIR)/bin/"
+endif
 
 ifeq ($(BR2_riscv),y)
 OPTEE_OS_MAKE_OPTS += \

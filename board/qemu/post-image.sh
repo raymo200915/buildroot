@@ -2,6 +2,7 @@
 
 QEMU_BOARD_DIR="$(dirname "$0")"
 DEFCONFIG_NAME="$(basename "$2")"
+README_TAG="${DEFCONFIG_NAME}"
 README_FILES="${QEMU_BOARD_DIR}/*/readme.txt"
 START_QEMU_SCRIPT="${BINARIES_DIR}/start-qemu.sh"
 
@@ -13,7 +14,13 @@ fi
 # Search for "# qemu_*_defconfig" tag in all readme.txt files.
 # Qemu command line on multilines using back slash are accepted.
 # shellcheck disable=SC2086 # glob over each readme file
-QEMU_CMD_LINE="$(sed -r ':a; /\\$/N; s/\\\n//; s/\t/ /; ta; /# '"${DEFCONFIG_NAME}"'$/!d; s/#.*//' ${README_FILES})"
+QEMU_CMD_LINE="$(sed -r ':a; /\\$/N; s/\\\n//; s/\t/ /; ta; /# '"${README_TAG}"'$/!d; s/#.*//' ${README_FILES})"
+
+if [ -z "${QEMU_CMD_LINE}" ] && [[ "${DEFCONFIG_NAME}" =~ ^(qemu_.*)_llvm_defconfig$ ]]; then
+    README_TAG="${BASH_REMATCH[1]}_defconfig"
+    # shellcheck disable=SC2086 # glob over each readme file
+    QEMU_CMD_LINE="$(sed -r ':a; /\\$/N; s/\\\n//; s/\t/ /; ta; /# '"${README_TAG}"'$/!d; s/#.*//' ${README_FILES})"
+fi
 
 if [ -z "${QEMU_CMD_LINE}" ]; then
     # No Qemu cmd line found, can't test.

@@ -1,2 +1,2 @@
-# locally calculated
-sha256  8986f29b634fdaa9862eedda78513969fe9788301c9f2d938f4c10a3e7a3e7ea  cmake-15.0.7.src.tar.xz
+# From https://github.com/llvm/llvm-project/releases/tag/llvmorg-22.1.8
+sha256  922f1817a0df7b1489272d18134ee0087a8b068828f87ac63b9861b1a9965888  llvm-project-22.1.8.src.tar.xz
