@@ -28,13 +28,22 @@ endif
 
 OPTEE_TEST_CONF_OPTS = -DOPTEE_TEST_SDK=$(OPTEE_OS_SDK)
 
+OPTEE_TEST_TA_MAKE_OPTS = \
+	CROSS_COMPILE=$(TARGET_CROSS) \
+	TA_DEV_KIT_DIR=$(OPTEE_OS_SDK)
+
+ifeq ($(BR2_PACKAGE_CLANG),y)
+OPTEE_TEST_TA_MAKE_OPTS += \
+	COMPILER=clang \
+	OPTEE_CLANG_COMPILER_PATH="$(HOST_DIR)/bin/"
+endif
+
 # Trusted Application are not built from CMake due to ta_dev_kit
 # dependencies. We must build and install them on target.
 define OPTEE_TEST_BUILD_TAS
 	$(foreach f,$(wildcard $(@D)/ta/*_lib/Makefile) $(wildcard $(@D)/ta/*/Makefile), \
 		$(TARGET_CONFIGURE_OPTS) \
-		$(MAKE) CROSS_COMPILE=$(TARGET_CROSS) \
-			TA_DEV_KIT_DIR=$(OPTEE_OS_SDK) \
+		$(MAKE) $(OPTEE_TEST_TA_MAKE_OPTS) \
 			-C $(dir $f) all
 	)
 endef
