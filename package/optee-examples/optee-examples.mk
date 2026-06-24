@@ -22,14 +22,24 @@ endif
 
 OPTEE_EXAMPLES_DEPENDENCIES = optee-client optee-os
 
+OPTEE_EXAMPLES_TA_MAKE_OPTS = \
+	CROSS_COMPILE=$(TARGET_CROSS) \
+	TA_DEV_KIT_DIR=$(OPTEE_OS_SDK) \
+	O=out
+
+ifeq ($(BR2_PACKAGE_CLANG),y)
+OPTEE_EXAMPLES_TA_MAKE_OPTS += \
+	COMPILER=clang \
+	OPTEE_CLANG_COMPILER_PATH="$(HOST_DIR)/bin/"
+endif
+
 # Trusted Application are not built from CMake due to ta_dev_kit dependencies.
 # We must build and install them on target.
 define OPTEE_EXAMPLES_BUILD_TAS
 	$(foreach f,$(wildcard $(@D)/*/ta/Makefile), \
 		$(TARGET_CONFIGURE_OPTS) \
-		$(MAKE) CROSS_COMPILE=$(TARGET_CROSS) \
-			TA_DEV_KIT_DIR=$(OPTEE_OS_SDK) \
-			O=out -C $(dir $f) all
+		$(MAKE) $(OPTEE_EXAMPLES_TA_MAKE_OPTS) \
+			-C $(dir $f) all
 	)
 endef
 define OPTEE_EXAMPLES_INSTALL_TAS
