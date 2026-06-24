@@ -6,11 +6,13 @@
 
 LLVM_VERSION = $(LLVM_PROJECT_VERSION)
 LLVM_SITE = $(LLVM_PROJECT_SITE)
-LLVM_SOURCE = llvm-$(LLVM_VERSION).src.tar.xz
+LLVM_SOURCE = $(LLVM_PROJECT_SOURCE)
+LLVM_DL_SUBDIR = llvm-project
 LLVM_LICENSE = Apache-2.0 with exceptions
 LLVM_LICENSE_FILES = LICENSE.TXT
 LLVM_CPE_ID_VENDOR = llvm
 LLVM_SUPPORTS_IN_SOURCE_BUILD = NO
+LLVM_SUBDIR = llvm
 LLVM_INSTALL_STAGING = YES
 
 HOST_LLVM_DEPENDENCIES = host-python3 host-llvm-cmake
@@ -20,10 +22,18 @@ LLVM_DEPENDENCIES = host-llvm
 HOST_LLVM_CONF_OPTS += -DCMAKE_MODULE_PATH=$(HOST_DIR)/lib/cmake/llvm
 LLVM_CONF_OPTS += -DCMAKE_MODULE_PATH=$(HOST_DIR)/lib/cmake/llvm
 
+HOST_LLVM_CONF_OPTS += -DLLVM_COMMON_CMAKE_UTILS=$(HOST_DIR)/lib/cmake/llvm
+LLVM_CONF_OPTS += -DLLVM_COMMON_CMAKE_UTILS=$(HOST_DIR)/lib/cmake/llvm
+
 # Don't build clang libcxx libcxxabi lldb compiler-rt lld polly as llvm subprojects
 # This flag assumes that projects are checked out side-by-side and not nested
 HOST_LLVM_CONF_OPTS += -DLLVM_ENABLE_PROJECTS=""
 LLVM_CONF_OPTS += -DLLVM_ENABLE_PROJECTS=""
+
+# LLVM_ENABLE_RUNTIMES for runtime components libcxx etc
+
+HOST_LLVM_CONF_OPTS += -DLLVM_ENABLE_RUNTIMES=""
+LLVM_CONF_OPTS += -DLLVM_ENABLE_RUNTIMES=""
 
 HOST_LLVM_CONF_OPTS += -DLLVM_CCACHE_BUILD=$(if $(BR2_CCACHE),ON,OFF)
 LLVM_CONF_OPTS += -DLLVM_CCACHE_BUILD=$(if $(BR2_CCACHE),ON,OFF)
@@ -83,16 +93,16 @@ LLVM_CONF_OPTS += -DBUILD_SHARED_LIBS=OFF
 
 # Generate libLLVM.so. This library contains a default set of LLVM components
 # that can be overwritten with "LLVM_DYLIB_COMPONENTS". The default contains
-# most of LLVM and is defined in "tools/llvm-shlib/CMakelists.txt".
-HOST_LLVM_CONF_OPTS += -DLLVM_BUILD_LLVM_DYLIB=ON
+# most of LLVM and is defined in "tools/llvm-shlib/CMakeLists.txt".
+#
+# LLVM 22.1.8 currently trips over duplicate archive linkage while building the
+# host libLLVM shared library. For the host toolchain flow used here
+# (host-llvm -> host-clang/host-lld for OP-TEE), static host libraries are
+# sufficient, so disable the host dylib and keep the target setting unchanged.
+HOST_LLVM_CONF_OPTS += -DLLVM_BUILD_LLVM_DYLIB=OFF
 LLVM_CONF_OPTS += -DLLVM_BUILD_LLVM_DYLIB=ON
 
-# LLVM_BUILD_LLVM_DYLIB to ON. We need to enable this option for the
-# host as llvm-config for the host will be used in STAGING_DIR by packages
-# linking against libLLVM and if this option is not selected, then llvm-config
-# does not work properly. For example, it assumes that LLVM is built statically
-# and cannot find libLLVM.so.
-HOST_LLVM_CONF_OPTS += -DLLVM_LINK_LLVM_DYLIB=ON
+HOST_LLVM_CONF_OPTS += -DLLVM_LINK_LLVM_DYLIB=OFF
 LLVM_CONF_OPTS += -DLLVM_LINK_LLVM_DYLIB=ON
 
 LLVM_CONF_OPTS += -DCMAKE_CROSSCOMPILING=1
@@ -123,10 +133,6 @@ LLVM_CONF_OPTS += -DENABLE_CRASH_OVERRIDES=ON
 HOST_LLVM_CONF_OPTS += -DLLVM_ENABLE_FFI=OFF
 LLVM_CONF_OPTS += -DLLVM_ENABLE_FFI=OFF
 
-# Disable terminfo database (needs ncurses libtinfo.so)
-HOST_LLVM_CONF_OPTS += -DLLVM_ENABLE_TERMINFO=OFF
-LLVM_CONF_OPTS += -DLLVM_ENABLE_TERMINFO=OFF
-
 # Enable thread support
 HOST_LLVM_CONF_OPTS += -DLLVM_ENABLE_THREADS=ON
 LLVM_CONF_OPTS += -DLLVM_ENABLE_THREADS=ON
@@ -151,15 +157,19 @@ LLVM_CONF_OPTS += -DLLVM_ENABLE_Z3_SOLVER=OFF
 HOST_LLVM_CONF_OPTS += -DLLVM_ENABLE_PIC=ON
 LLVM_CONF_OPTS += -DLLVM_ENABLE_PIC=ON
 
+# Disable TFTLite integration
+HOST_LLVM_CONF_OPTS += -DLLVM_HAVE_TFLITE=""
+LLVM_CONF_OPTS += -DLLVM_HAVE_TFLITE=""
+
 # Default is Debug build, which requires considerably more disk space and
 # build time. Release build is selected for host and target because the linker
 # can run out of memory in Debug mode.
 HOST_LLVM_CONF_OPTS += -DCMAKE_BUILD_TYPE=Release
 LLVM_CONF_OPTS += -DCMAKE_BUILD_TYPE=Release
 
-# Compile llvm with the C++14 (ISO C++ 2014 standard).
-HOST_LLVM_CONF_OPTS += -DCMAKE_CXX_STANDARD=14
-LLVM_CONF_OPTS += -DCMAKE_CXX_STANDARD=14
+# LLVM 22 requires C++17.
+HOST_LLVM_CONF_OPTS += -DCMAKE_CXX_STANDARD=17
+LLVM_CONF_OPTS += -DCMAKE_CXX_STANDARD=17
 
 # Disabled, requires sys/ndir.h header
 # Disable debug in module
@@ -261,7 +271,6 @@ HOST_LLVM_CONF_OPTS += \
 	-DLLVM_ENABLE_SPHINX=OFF \
 	-DLLVM_INCLUDE_EXAMPLES=OFF \
 	-DLLVM_INCLUDE_DOCS=OFF \
-	-DLLVM_INCLUDE_GO_TESTS=OFF \
 	-DLLVM_INCLUDE_TESTS=OFF \
 	-DLLVM_INCLUDE_BENCHMARKS=OFF
 LLVM_CONF_OPTS += \
@@ -273,7 +282,6 @@ LLVM_CONF_OPTS += \
 	-DLLVM_ENABLE_SPHINX=OFF \
 	-DLLVM_INCLUDE_EXAMPLES=OFF \
 	-DLLVM_INCLUDE_DOCS=OFF \
-	-DLLVM_INCLUDE_GO_TESTS=OFF \
 	-DLLVM_INCLUDE_TESTS=OFF \
 	-DLLVM_INCLUDE_BENCHMARKS=OFF
 
@@ -308,10 +316,25 @@ endif
 
 # By default llvm-tblgen is built and installed on the target but it is
 # not necessary. Also erase LLVMHello.so from /usr/lib
+# opt-viewer is not necessary either, remove that too
 define LLVM_DELETE_LLVM_TBLGEN_TARGET
+	rm -rf $(TARGET_DIR)/usr/share/opt-viewer
 	rm -f $(TARGET_DIR)/usr/bin/llvm-tblgen $(TARGET_DIR)/usr/lib/LLVMHello.so
 endef
 LLVM_POST_INSTALL_TARGET_HOOKS = LLVM_DELETE_LLVM_TBLGEN_TARGET
+
+# LLVM 22.1.8 can race during parallel archive creation with the Unix Makefiles
+# backend, producing duplicate members inside static libraries and later
+# multiple-definition failures while linking libLLVM.so. Build llvm itself
+# serially to avoid corrupt archives.
+define HOST_LLVM_BUILD_CMDS
+	$(HOST_MAKE_ENV) $(HOST_LLVM_BUILD_ENV) $(BR2_CMAKE) --build $(HOST_LLVM_BUILDDIR) -j1 $(HOST_LLVM_BUILD_OPTS)
+	$(HOST_MAKE_ENV) $(HOST_LLVM_BUILD_ENV) $(BR2_CMAKE) --build $(HOST_LLVM_BUILDDIR) -j1 --target verify-uselistorder
+endef
+
+define LLVM_BUILD_CMDS
+	$(TARGET_MAKE_ENV) $(LLVM_BUILD_ENV) $(BR2_CMAKE) --build $(LLVM_BUILDDIR) -j1 $(LLVM_BUILD_OPTS)
+endef
 
 $(eval $(cmake-package))
 $(eval $(host-cmake-package))
