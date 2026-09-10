@@ -183,6 +183,42 @@ define CUSTOM_KERNEL_SCRIPT
 	@chmod +x $(BINARIES_DIR)/start-qemu-kernel.sh
 endef
 
+define CUSTOM_VECTOR_SCRIPT
+	@echo "[BR] Generating start-qemu-vector.sh..."
+	@{ \
+	    printf '#!/bin/sh\n\n'; \
+	    printf 'BINARIES_DIR="$${0%%/*}/"\n\n'; \
+	    printf 'cd "$${BINARIES_DIR}"\n\n'; \
+	    printf 'mode_serial=true\n'; \
+	    printf 'mode_sys_qemu=false\n\n'; \
+	    printf 'if $${mode_serial}; then\n'; \
+	    printf "    EXTRA_ARGS='-nographic'\n"; \
+	    printf 'else\n'; \
+	    printf "    EXTRA_ARGS=''\n"; \
+	    printf 'fi\n\n'; \
+	    printf 'if ! $${mode_sys_qemu}; then\n'; \
+	    printf '    export PATH="%s/bin:$${PATH}"\n' "$(HOST_DIR)"; \
+	    printf 'fi\n\n'; \
+	    printf 'qemu-system-riscv64 \\\n'; \
+	    printf '    -machine virt \\\n'; \
+	    printf '    -cpu rv64,zkr=on,v=true,zvkng=true,zvbb=true \\\n'; \
+	    printf '    -m 4096 \\\n'; \
+	    printf '    -smp 2 \\\n'; \
+	    printf '    -dtb qemu_rv64_virt_domain.dtb \\\n'; \
+	    printf '    -semihosting-config enable=on,target=native \\\n'; \
+	    printf '    -serial tcp:127.0.0.1:64320,server \\\n'; \
+	    printf '    -bios u-boot-spl \\\n'; \
+	    printf '    -device loader,file=u-boot.itb,addr=0x80200000 \\\n'; \
+	    printf '    -device virtio-blk-device,drive=hd0 \\\n'; \
+	    printf '    -drive format=raw,file=sdcard.img,id=hd0,if=none \\\n'; \
+	    printf '    -device virtio-net-pci,netdev=net0 \\\n'; \
+	    printf '    -netdev user,id=net0,hostfwd=tcp::2200-:22 \\\n'; \
+	    printf '    -nographic \\\n'; \
+	    printf '    $${EXTRA_ARGS} "$$@"\n'; \
+	} > $(BINARIES_DIR)/start-qemu-vector.sh
+	@chmod +x $(BINARIES_DIR)/start-qemu-vector.sh
+endef
+
 define CUSTOM_BM_APP_KERNEL_SCRIPT
 	@echo "[BR] Generating start-qemu-bm-kernel.sh..."
 	@{ \
@@ -257,6 +293,7 @@ TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_BUILD
 TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_SCRIPT
 TARGET_FINALIZE_HOOKS += CUSTOM_KERNEL_SCRIPT
 TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_KERNEL_SCRIPT
+TARGET_FINALIZE_HOOKS += CUSTOM_VECTOR_SCRIPT
 
 ################################################################################
 # Info of custom components
