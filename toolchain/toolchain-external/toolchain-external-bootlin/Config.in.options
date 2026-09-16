@@ -3811,6 +3811,30 @@ config BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_RISCV64_LP64D_GLIBC_STABLE
 
 	  https://toolchains.bootlin.com/
 
+config BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_RISCV64_LP64D_GLIBC_STABLE_2026_08
+	bool "riscv64-lp64d glibc stable 2026.08-1"
+	depends on BR2_riscv
+	depends on BR2_riscv_g
+	depends on BR2_RISCV_64
+	depends on BR2_RISCV_ABI_LP64D
+	depends on BR2_USE_MMU
+	depends on !BR2_ARCH_NEEDS_GCC_AT_LEAST_15
+	select BR2_TOOLCHAIN_GCC_AT_LEAST_15
+	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_5_10
+	select BR2_INSTALL_LIBSTDCPP
+	select BR2_TOOLCHAIN_HAS_OPENMP
+	select BR2_TOOLCHAIN_HAS_SSP
+	select BR2_TOOLCHAIN_HAS_THREADS
+	select BR2_TOOLCHAIN_HAS_THREADS_DEBUG
+	select BR2_TOOLCHAIN_HAS_THREADS_NPTL
+	select BR2_TOOLCHAIN_EXTERNAL_GLIBC
+	help
+	  Bootlin toolchain for the riscv64-lp64d architecture, using
+	  the glibc C library. This stable 2026.08-1 release provides
+	  GCC 15.3.0 and GNU binutils 2.45.1, which support Zicfilp.
+
+	  https://toolchains.bootlin.com/
+
 config BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_RISCV64_LP64D_MUSL_BLEEDING_EDGE
 	bool "riscv64-lp64d musl bleeding-edge 2024.05-1"
 	depends on BR2_riscv

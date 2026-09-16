@@ -292,6 +292,8 @@ sha256  4c74eb1062805f1e28ccc2aee7c006e55823a780eae84c81d5b58433361b4f11  riscv3
 sha256  a9e41a646d6757e47ab0539171bef54a6c0bf68f191210500875b386ea15444c  riscv64-lp64d--glibc--bleeding-edge-2024.05-1.tar.xz
 # From https://toolchains.bootlin.com/downloads/releases/toolchains/riscv64-lp64d/tarballs/riscv64-lp64d--glibc--stable-2024.05-1.sha256
 sha256  78e16f3def8b2ff3da09c16155f993ac7e4dc1791d0904ada03fcb2e04910aab  riscv64-lp64d--glibc--stable-2024.05-1.tar.xz
+# From https://toolchains.bootlin.com/downloads/releases/toolchains/riscv64-lp64d/tarballs/riscv64-lp64d--glibc--stable-2026.08-1.sha256
+sha256  5807565bd7af28d6be94d3e1a7da9f40d9a1875c741191a62c4c8024fd9467df  riscv64-lp64d--glibc--stable-2026.08-1.tar.xz
 # From https://toolchains.bootlin.com/downloads/releases/toolchains/riscv64-lp64d/tarballs/riscv64-lp64d--musl--bleeding-edge-2024.05-1.sha256
 sha256  0acc030f695f48e29f03f25294ee5b6ebacc8ab93de5ed0c6988e9699c417510  riscv64-lp64d--musl--bleeding-edge-2024.05-1.tar.xz
 # From https://toolchains.bootlin.com/downloads/releases/toolchains/riscv64-lp64d/tarballs/riscv64-lp64d--musl--stable-2024.05-1.sha256
