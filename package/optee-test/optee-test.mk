@@ -28,6 +28,13 @@ endif
 
 OPTEE_TEST_CONF_OPTS = -DOPTEE_TEST_SDK=$(OPTEE_OS_SDK)
 
+# GCC 15 diagnoses intentionally non-NUL-terminated test vectors in xtest.
+# Keep the diagnostic, but do not let optee-test's global -Werror reject them.
+ifeq ($(BR2_TOOLCHAIN_GCC_AT_LEAST_15),y)
+OPTEE_TEST_CONF_OPTS += \
+	-DCMAKE_C_FLAGS="$(TARGET_CFLAGS) -Wno-error=unterminated-string-initialization"
+endif
+
 OPTEE_TEST_TA_MAKE_OPTS = \
 	CROSS_COMPILE=$(TARGET_CROSS) \
 	TA_DEV_KIT_DIR=$(OPTEE_OS_SDK)
