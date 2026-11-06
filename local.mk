@@ -67,7 +67,7 @@ HOST_QEMU_PRE_CONFIGURE_HOOKS += HOST_QEMU_FIX_GITDIR_CONFIGURE_WRAPPER
 
 CUSTOM_OPENSBI_SRCDIR  = $(TOPDIR)/custom/opensbi
 CUSTOM_OPENSBI_GITURL  = https://gitlab.com/riseproject/riscv-optee/opensbi.git
-CUSTOM_OPENSBI_BRANCH  = rp022-m2
+CUSTOM_OPENSBI_BRANCH  = rp022-m6
 
 # Add openSBI prepare function to the pre-rsync hooks
 define CUSTOM_OPENSBI_PREPARE
@@ -84,7 +84,7 @@ OPENSBI_OVERRIDE_SRCDIR    = $(CUSTOM_OPENSBI_SRCDIR)
 
 CUSTOM_OPTEE_OS_SRCDIR  = $(TOPDIR)/custom/optee-os
 CUSTOM_OPTEE_OS_GITURL  = https://gitlab.com/riseproject/riscv-optee/optee_os.git
-CUSTOM_OPTEE_OS_BRANCH  = rp022-m4
+CUSTOM_OPTEE_OS_BRANCH  = rp022-m6
 
 # Add OP-TEE OS prepare function to the pre-rsync hooks
 define CUSTOM_OPTEE_OS_PREPARE
