@@ -39,6 +39,13 @@ OPTEE_TEST_TA_MAKE_OPTS = \
 	CROSS_COMPILE=$(TARGET_CROSS) \
 	TA_DEV_KIT_DIR=$(OPTEE_OS_SDK)
 
+# TAs are built separately from optee_os. Propagate Zicfilp so every input
+# object carries the landing-pad property; otherwise the linker AND merge
+# clears it from the final TA ELF.
+ifneq ($(findstring CFG_TA_ZICFILP=y,$(BR2_TARGET_OPTEE_OS_ADDITIONAL_VARIABLES)),)
+OPTEE_TEST_TA_MAKE_OPTS += CFG_TA_ZICFILP=y
+endif
+
 ifeq ($(BR2_PACKAGE_CLANG),y)
 OPTEE_TEST_TA_MAKE_OPTS += \
 	COMPILER=clang \
