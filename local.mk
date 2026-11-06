@@ -96,6 +96,46 @@ OPTEE_OS_PRE_RSYNC_HOOKS += CUSTOM_OPTEE_OS_PREPARE
 OPTEE_OS_OVERRIDE_SRCDIR  = $(CUSTOM_OPTEE_OS_SRCDIR)
 
 ################################################################################
+# Custom OP-TEE test git repo source tree
+################################################################################
+
+CUSTOM_OPTEE_TEST_SRCDIR  = $(TOPDIR)/custom/optee-test
+CUSTOM_OPTEE_TEST_GITURL  = https://gitlab.com/riseproject/riscv-optee/optee-test-pub.git
+CUSTOM_OPTEE_TEST_BRANCH  = rp022-m6
+CUSTOM_OPTEE_TEST_BASE    = origin/master
+
+# Keep the development branch when it already exists locally. On the first
+# use, create it from the upstream master branch.
+define CUSTOM_OPTEE_TEST_PREPARE
+	@echo "==== OP-TEE Test Dev Tree ===="
+	@mkdir -p $(CUSTOM_OPTEE_TEST_SRCDIR)
+	@if [ ! -d $(CUSTOM_OPTEE_TEST_SRCDIR)/.git ]; then \
+		echo "[BR] OP-TEE test dev tree not found. Cloning..."; \
+		git clone --recursive $(CUSTOM_OPTEE_TEST_GITURL) $(CUSTOM_OPTEE_TEST_SRCDIR); \
+	else \
+		echo "[BR] OP-TEE test dev tree exists. Fetching updates..."; \
+		cd $(CUSTOM_OPTEE_TEST_SRCDIR) && git fetch --all --tags; \
+	fi; \
+	if git -C $(CUSTOM_OPTEE_TEST_SRCDIR) show-ref --verify --quiet \
+		refs/heads/$(CUSTOM_OPTEE_TEST_BRANCH); then \
+		git -C $(CUSTOM_OPTEE_TEST_SRCDIR) checkout $(CUSTOM_OPTEE_TEST_BRANCH); \
+	elif git -C $(CUSTOM_OPTEE_TEST_SRCDIR) show-ref --verify --quiet \
+		refs/remotes/origin/$(CUSTOM_OPTEE_TEST_BRANCH); then \
+		git -C $(CUSTOM_OPTEE_TEST_SRCDIR) checkout --track -b \
+			$(CUSTOM_OPTEE_TEST_BRANCH) \
+			origin/$(CUSTOM_OPTEE_TEST_BRANCH); \
+	else \
+		git -C $(CUSTOM_OPTEE_TEST_SRCDIR) checkout -b $(CUSTOM_OPTEE_TEST_BRANCH) \
+			$(CUSTOM_OPTEE_TEST_BASE); \
+	fi; \
+	git -C $(CUSTOM_OPTEE_TEST_SRCDIR) submodule update --init --recursive
+endef
+OPTEE_TEST_PRE_RSYNC_HOOKS += CUSTOM_OPTEE_TEST_PREPARE
+
+# Override the released optee_test tarball with the development tree.
+OPTEE_TEST_OVERRIDE_SRCDIR = $(CUSTOM_OPTEE_TEST_SRCDIR)
+
+################################################################################
 # Bare-metal application git repo source tree
 ################################################################################
 
@@ -304,5 +344,7 @@ $(info [BR] OpenSBI override enabled: $(OPENSBI_OVERRIDE_SRCDIR))
 $(info [BR] OpenSBI branch: $(CUSTOM_OPENSBI_BRANCH))
 $(info [BR] OP-TEE OS override enabled: $(OPTEE_OS_OVERRIDE_SRCDIR))
 $(info [BR] OP-TEE OS branch: $(CUSTOM_OPTEE_OS_BRANCH))
+$(info [BR] OP-TEE test override enabled: $(OPTEE_TEST_OVERRIDE_SRCDIR))
+$(info [BR] OP-TEE test branch: $(CUSTOM_OPTEE_TEST_BRANCH))
 $(info [BR] Bare-metal app override enabled: $(CUSTOM_BM_APP_SRCDIR))
 $(info [BR] Bare-metal app branch: $(CUSTOM_BM_APP_BRANCH))
