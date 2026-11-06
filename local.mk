@@ -201,7 +201,7 @@ define CUSTOM_VECTOR_SCRIPT
 	    printf 'fi\n\n'; \
 	    printf 'qemu-system-riscv64 \\\n'; \
 	    printf '    -machine virt \\\n'; \
-	    printf '    -cpu rv64,zicfilp=true \\\n'; \
+	    printf '    -cpu rv64,zicfilp=true,smepmp=true,zkr=on,v=true,zvkng=true,zvbb=true \\\n'; \
 	    printf '    -m 4096 \\\n'; \
 	    printf '    -smp 2 \\\n'; \
 	    printf '    -dtb qemu_rv64_virt_domain.dtb \\\n'; \
