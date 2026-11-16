@@ -107,6 +107,19 @@ GCC_COMMON_TARGET_CFLAGS = $(TARGET_CFLAGS) $(ARCH_TOOLCHAIN_WRAPPER_OPTS)
 GCC_COMMON_TARGET_CXXFLAGS = $(TARGET_CXXFLAGS) $(ARCH_TOOLCHAIN_WRAPPER_OPTS)
 GCC_COMMON_TARGET_LDFLAGS = $(TARGET_LDFLAGS) $(ARCH_TOOLCHAIN_WRAPPER_OPTS)
 
+# Keep the RISC-V landing-pad property when a protected application links
+# libgcc.  The RISC-V FEATURE_1_AND property is cleared if any input object
+# lacks CFI_LP_UNLABELED, so the target runtime must be built with the same
+# CFI options as the protected application.
+ifeq ($(BR2_TOOLCHAIN_BUILDROOT_RISCV_ZICFILP),y)
+GCC_COMMON_RISCV_ZICFILP_FLAGS = \
+	-march=rv64imafdc_zicsr_zifencei_zicfilp -mabi=lp64d \
+	-fcf-protection=branch
+GCC_COMMON_TARGET_CFLAGS += $(GCC_COMMON_RISCV_ZICFILP_FLAGS)
+GCC_COMMON_TARGET_CXXFLAGS += $(GCC_COMMON_RISCV_ZICFILP_FLAGS)
+GCC_COMMON_TARGET_ASFLAGS += $(GCC_COMMON_RISCV_ZICFILP_FLAGS)
+endif
+
 # used to fix ../../../../libsanitizer/libbacktrace/../../libbacktrace/elf.c:772:21: error: 'st.st_mode' may be used uninitialized in this function [-Werror=maybe-uninitialized]
 ifeq ($(BR2_ENABLE_DEBUG),y)
 GCC_COMMON_TARGET_CFLAGS += -Wno-error
@@ -115,6 +128,7 @@ endif
 # Propagate options used for target software building to GCC target libs
 HOST_GCC_COMMON_CONF_ENV += CFLAGS_FOR_TARGET="$(GCC_COMMON_TARGET_CFLAGS)"
 HOST_GCC_COMMON_CONF_ENV += CXXFLAGS_FOR_TARGET="$(GCC_COMMON_TARGET_CXXFLAGS)"
+HOST_GCC_COMMON_CONF_ENV += ASFLAGS_FOR_TARGET="$(GCC_COMMON_TARGET_ASFLAGS)"
 HOST_GCC_COMMON_CONF_ENV += LDFLAGS_FOR_TARGET="$(GCC_COMMON_TARGET_LDFLAGS)"
 HOST_GCC_COMMON_CONF_ENV += AR_FOR_TARGET=gcc-ar NM_FOR_TARGET=gcc-nm RANLIB_FOR_TARGET=gcc-ranlib
 

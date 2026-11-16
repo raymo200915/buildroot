@@ -112,4 +112,18 @@ source "package/glibc/Config.in"
 source "package/binutils/Config.in.host"
 source "package/gcc/Config.in.host"
 source "package/gcc/Config.in"
+
+config BR2_TOOLCHAIN_BUILDROOT_RISCV_ZICFILP
+	bool "Build RISC-V runtime with Zicfilp landing-pad CFI"
+	depends on BR2_RISCV_64
+	depends on BR2_GCC_VERSION_15_X
+	help
+	  Compile the GCC target runtime, including libgcc, with the RISC-V
+	  Zicfilp landing-pad CFI options. This is needed when a protected
+	  application links against libgcc, because the RISC-V GNU property is
+	  merged with AND semantics by the linker.
+
+	  This option is intentionally limited to the internal GCC 15.x
+	  toolchain. It also verifies after the GCC build that every libgcc
+	  object advertises CFI_LP_UNLABELED.
 endif
