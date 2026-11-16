@@ -223,8 +223,8 @@ define CUSTOM_KERNEL_SCRIPT
 	@chmod +x $(BINARIES_DIR)/start-qemu-kernel.sh
 endef
 
-define CUSTOM_VECTOR_SCRIPT
-	@echo "[BR] Generating start-qemu-vector.sh..."
+define CUSTOM_QEMU_SCRIPT
+	@echo "[BR] Generating start-qemu-$(1).sh..."
 	@{ \
 	    printf '#!/bin/sh\n\n'; \
 	    printf 'BINARIES_DIR="$${0%%/*}/"\n\n'; \
@@ -241,7 +241,7 @@ define CUSTOM_VECTOR_SCRIPT
 	    printf 'fi\n\n'; \
 	    printf 'qemu-system-riscv64 \\\n'; \
 	    printf '    -machine virt \\\n'; \
-	    printf '    -cpu rv64,zicfilp=true,smepmp=true,zkr=on,v=true,zvkng=true,zvbb=true \\\n'; \
+	    printf '    -cpu rv64,$(2) \\\n'; \
 	    printf '    -m 4096 \\\n'; \
 	    printf '    -smp 2 \\\n'; \
 	    printf '    -dtb qemu_rv64_virt_domain.dtb \\\n'; \
@@ -255,8 +255,16 @@ define CUSTOM_VECTOR_SCRIPT
 	    printf '    -netdev user,id=net0,hostfwd=tcp::2200-:22 \\\n'; \
 	    printf '    -nographic \\\n'; \
 	    printf '    $${EXTRA_ARGS} "$$@"\n'; \
-	} > $(BINARIES_DIR)/start-qemu-vector.sh
-	@chmod +x $(BINARIES_DIR)/start-qemu-vector.sh
+	} > $(BINARIES_DIR)/start-qemu-$(1).sh
+	@chmod +x $(BINARIES_DIR)/start-qemu-$(1).sh
+endef
+
+define CUSTOM_VECTOR_SCRIPT
+	$(call CUSTOM_QEMU_SCRIPT,vector,zkr=on$(comma)v=true$(comma)zvkng=true$(comma)zvbb=true)
+endef
+
+define CUSTOM_LPAD_SCRIPT
+	$(call CUSTOM_QEMU_SCRIPT,lpad,zicfilp=true$(comma)smepmp=true$(comma)zkr=on)
 endef
 
 define CUSTOM_BM_APP_KERNEL_SCRIPT
@@ -334,6 +342,7 @@ TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_SCRIPT
 TARGET_FINALIZE_HOOKS += CUSTOM_KERNEL_SCRIPT
 TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_KERNEL_SCRIPT
 TARGET_FINALIZE_HOOKS += CUSTOM_VECTOR_SCRIPT
+TARGET_FINALIZE_HOOKS += CUSTOM_LPAD_SCRIPT
 
 ################################################################################
 # Info of custom components
