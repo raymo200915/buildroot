@@ -25,7 +25,7 @@ endef
 ################################################################################
 
 CUSTOM_QEMU_SRCDIR  = $(TOPDIR)/custom/qemu
-CUSTOM_QEMU_GITURL  = https://gitlab.com/riseproject/riscv-optee/qemu.git
+CUSTOM_QEMU_GITURL  = https://github.com/raymo200915/qemu.git
 CUSTOM_QEMU_BRANCH  = rp016_m1
 
 # Add QEMU prepare function to the pre-rsync hooks
@@ -66,7 +66,7 @@ HOST_QEMU_PRE_CONFIGURE_HOOKS += HOST_QEMU_FIX_GITDIR_CONFIGURE_WRAPPER
 ################################################################################
 
 CUSTOM_OPENSBI_SRCDIR  = $(TOPDIR)/custom/opensbi
-CUSTOM_OPENSBI_GITURL  = https://gitlab.com/riseproject/riscv-optee/opensbi.git
+CUSTOM_OPENSBI_GITURL  = https://github.com/raymo200915/opensbi.git
 CUSTOM_OPENSBI_BRANCH  = rp022-m6
 
 # Add openSBI prepare function to the pre-rsync hooks
@@ -83,8 +83,8 @@ OPENSBI_OVERRIDE_SRCDIR    = $(CUSTOM_OPENSBI_SRCDIR)
 ################################################################################
 
 CUSTOM_OPTEE_OS_SRCDIR  = $(TOPDIR)/custom/optee-os
-CUSTOM_OPTEE_OS_GITURL  = https://gitlab.com/riseproject/riscv-optee/optee_os.git
-CUSTOM_OPTEE_OS_BRANCH  = rp022-m6
+CUSTOM_OPTEE_OS_GITURL  = https://github.com/raymo200915/optee_os.git
+CUSTOM_OPTEE_OS_BRANCH  = riscv-summit-na-2027
 
 # Add OP-TEE OS prepare function to the pre-rsync hooks
 define CUSTOM_OPTEE_OS_PREPARE
@@ -100,7 +100,7 @@ OPTEE_OS_OVERRIDE_SRCDIR  = $(CUSTOM_OPTEE_OS_SRCDIR)
 ################################################################################
 
 CUSTOM_OPTEE_TEST_SRCDIR  = $(TOPDIR)/custom/optee-test
-CUSTOM_OPTEE_TEST_GITURL  = https://gitlab.com/riseproject/riscv-optee/optee-test-pub.git
+CUSTOM_OPTEE_TEST_GITURL  = https://github.com/raymo200915/optee_test.git
 CUSTOM_OPTEE_TEST_BRANCH  = rp022-m6
 CUSTOM_OPTEE_TEST_BASE    = origin/master
 
@@ -140,7 +140,7 @@ OPTEE_TEST_OVERRIDE_SRCDIR = $(CUSTOM_OPTEE_TEST_SRCDIR)
 ################################################################################
 
 CUSTOM_BM_APP_SRCDIR  = $(TOPDIR)/custom/bm-app
-CUSTOM_BM_APP_GITURL  = https://gitlab.com/riseproject/riscv-optee/bm-app.git
+CUSTOM_BM_APP_GITURL  = https://github.com/raymo200915/riscv-bm-app.git
 CUSTOM_BM_APP_BRANCH  = rp016_m3_virq_v2
 
 define CUSTOM_BM_APP_PREPARE
