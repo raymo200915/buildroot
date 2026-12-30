@@ -168,7 +168,7 @@ define CUSTOM_BM_APP_SCRIPT
 	    printf "    EXTRA_ARGS=''\n"; \
 	    printf 'fi\n\n'; \
 	    printf 'if ! $${mode_sys_qemu}; then\n'; \
-	    printf '    export PATH="%s/bin:$${PATH}"\n' "$(HOST_DIR)"; \
+	    printf '    export PATH="$${PWD}/../host/bin:$${PATH}"\n'; \
 	    printf 'fi\n\n'; \
 	    printf 'qemu-system-riscv64 \\\n'; \
 	    printf '    -M virt \\\n'; \
@@ -198,7 +198,7 @@ define CUSTOM_KERNEL_SCRIPT
 	    printf "    EXTRA_ARGS=''\n"; \
 	    printf 'fi\n\n'; \
 	    printf 'if ! $${mode_sys_qemu}; then\n'; \
-	    printf '    export PATH="%s/bin:$${PATH}"\n' "$(HOST_DIR)"; \
+	    printf '    export PATH="$${PWD}/../host/bin:$${PATH}"\n'; \
 	    printf 'fi\n\n'; \
 	    printf 'qemu-system-riscv64 \\\n'; \
 	    printf '    -M virt,aia=aplic \\\n'; \
@@ -237,7 +237,7 @@ define CUSTOM_QEMU_SCRIPT
 	    printf "    EXTRA_ARGS=''\n"; \
 	    printf 'fi\n\n'; \
 	    printf 'if ! $${mode_sys_qemu}; then\n'; \
-	    printf '    export PATH="%s/bin:$${PATH}"\n' "$(HOST_DIR)"; \
+	    printf '    export PATH="$${PWD}/../host/bin:$${PATH}"\n'; \
 	    printf 'fi\n\n'; \
 	    printf 'qemu-system-riscv64 \\\n'; \
 	    printf '    -machine virt \\\n'; \
@@ -286,7 +286,7 @@ define CUSTOM_BM_APP_KERNEL_SCRIPT
 	    printf "    EXTRA_ARGS=''\n"; \
 	    printf 'fi\n\n'; \
 	    printf 'if ! $${mode_sys_qemu}; then\n'; \
-	    printf '    export PATH="%s/bin:$${PATH}"\n' "$(HOST_DIR)"; \
+	    printf '    export PATH="$${PWD}/../host/bin:$${PATH}"\n'; \
 	    printf 'fi\n\n'; \
 	    printf 'qemu-system-riscv64 \\\n'; \
 	    printf '    -M virt,aia=aplic \\\n'; \

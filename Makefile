@@ -125,7 +125,8 @@ endif
 noconfig_targets := menuconfig nconfig gconfig xconfig config oldconfig randconfig \
 	defconfig %_defconfig allyesconfig allnoconfig alldefconfig syncconfig release \
 	randpackageconfig allyespackageconfig allnopackageconfig \
-	print-version olddefconfig distclean manual manual-% check-package
+	print-version olddefconfig distclean manual manual-% check-package \
+	workshop-deps workshop-sdk
 
 # Some global targets do not trigger a build, but are used to collect
 # metadata, or do various checks. When such targets are triggered,
@@ -176,6 +177,7 @@ export CDPATH :=
 BASE_DIR := $(CANONICAL_O)
 $(if $(BASE_DIR),, $(error output directory "$(O)" does not exist))
 
+include support/workshop.mk
 
 # Handling of BR2_EXTERNAL.
 #
@@ -531,6 +533,10 @@ ifneq ($(PACKAGE_OVERRIDE_FILE),)
 -include $(PACKAGE_OVERRIDE_FILE)
 endif
 
+ifeq ($(WORKSHOP_ENABLED),y)
+include support/workshop-packages.mk
+endif
+
 include $(sort $(wildcard package/*/*.mk))
 
 include boot/common.mk
@@ -546,6 +552,12 @@ include $(BR2_EXTERNAL_FILE)
 
 # Nothing to include if no BR2_EXTERNAL tree in use
 include $(BR2_EXTERNAL_MKS)
+
+ifeq ($(WORKSHOP_ENABLED),y)
+PACKAGES := opensbi optee-os optee-test uboot
+# Repack the FIT after a firmware rebuild, even when U-Boot is up to date.
+$(UBOOT_TARGET_BUILD): $(OPTEE_OS_TARGET_INSTALL_IMAGES) $(OPENSBI_TARGET_INSTALL_IMAGES)
+endif
 
 # Now we are sure we have all the packages scanned and defined. We now
 # check for each package in the list of enabled packages, that all its
@@ -713,6 +725,8 @@ STAGING_DIR_FILES_LISTS = $(sort $(wildcard $(BUILD_DIR)/*/.files-list-staging.t
 
 .PHONY: host-finalize
 host-finalize: $(PACKAGES) $(HOST_DIR) $(HOST_DIR_SYMLINK)
+# The workshop only installs target files into the already relocated SDK.
+ifneq ($(WORKSHOP_ENABLED),y)
 	@$(call MESSAGE,"Finalizing host directory")
 	$(call per-package-rsync,$(sort $(PACKAGES)),host,$(HOST_DIR),copy)
 	$(Q)PARALLEL_JOBS=$(PARALLEL_JOBS) \
@@ -722,6 +736,7 @@ host-finalize: $(PACKAGES) $(HOST_DIR) $(HOST_DIR_SYMLINK)
 		PER_PACKAGE_DIR=$(PER_PACKAGE_DIR) \
 		$(TOPDIR)/support/scripts/fix-rpath staging
 	$(call ppd-fixup-paths,$(BASE_DIR))
+endif
 
 .PHONY: staging-finalize
 staging-finalize: $(STAGING_DIR_SYMLINK)
@@ -1118,6 +1133,7 @@ clean:
 
 .PHONY: distclean
 distclean: clean
+	rm -f $(BASE_DIR)/.workshop-sdk
 ifeq ($(O),$(CURDIR)/output)
 	rm -rf $(O)
 endif
@@ -1134,6 +1150,8 @@ help:
 	@echo '  all                    - make world'
 	@echo '  toolchain              - build toolchain'
 	@echo '  sdk                    - build relocatable SDK'
+	@echo '  workshop-deps          - install Summit host dependencies and prebuilt SDK'
+	@echo '  workshop-sdk           - export a Summit SDK from a finished full LLVM build'
 	@echo
 	@echo 'Configuration:'
 	@echo '  menuconfig             - interactive curses-based configurator'
