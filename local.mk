@@ -267,6 +267,10 @@ define CUSTOM_LPAD_SCRIPT
 	$(call CUSTOM_QEMU_SCRIPT,lpad,zicfilp=true$(comma)smepmp=true$(comma)zkr=on)
 endef
 
+define CUSTOM_LPAD_VECTOR_SCRIPT
+	$(call CUSTOM_QEMU_SCRIPT,lpad-vector,zicfilp=true$(comma)smepmp=true$(comma)zkr=on$(comma)v=true$(comma)zvkng=true$(comma)zvbb=true)
+endef
+
 define CUSTOM_BM_APP_KERNEL_SCRIPT
 	@echo "[BR] Generating start-qemu-bm-kernel.sh..."
 	@{ \
@@ -343,6 +347,7 @@ TARGET_FINALIZE_HOOKS += CUSTOM_KERNEL_SCRIPT
 TARGET_FINALIZE_HOOKS += CUSTOM_BM_APP_KERNEL_SCRIPT
 TARGET_FINALIZE_HOOKS += CUSTOM_VECTOR_SCRIPT
 TARGET_FINALIZE_HOOKS += CUSTOM_LPAD_SCRIPT
+TARGET_FINALIZE_HOOKS += CUSTOM_LPAD_VECTOR_SCRIPT
 
 ################################################################################
 # Info of custom components
